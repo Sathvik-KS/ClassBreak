@@ -34,6 +34,7 @@ class LessonGenerateRequest(BaseModel):
     duration_minutes: int = Field(default=5, ge=2, le=15)
     depth: str = Field(default="beginner", pattern=r"^(beginner|intermediate|advanced)$")
     interests: list[str] = []
+    title_hint: str = Field(default="", max_length=200)
 
 
 class FeedItem(BaseModel):

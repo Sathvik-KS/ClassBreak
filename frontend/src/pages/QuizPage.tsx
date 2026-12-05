@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, XCircle, Loader2, Trophy, WifiOff, HelpCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, XCircle, Loader2, Trophy, WifiOff, HelpCircle, Sparkles, ChevronRight } from 'lucide-react';
 import { api, ApiError } from '../services/api';
 import { getSavedLesson } from '../services/lessonStore';
 import { useLessons } from '../hooks/useLessons';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
-import { lessonToContext, generateId } from '../utils/helpers';
+import { usePreferences } from '../hooks/usePreferences';
+import { lessonToContext, generateId, getDomainColor } from '../utils/helpers';
 import { db } from '../db/database';
 import { Markdown } from '../components/Markdown';
-import type { QuizQuestion, SavedLesson } from '../types';
+import { generateAndSaveLesson } from '../services/generateLesson';
+import type { QuizQuestion, SavedLesson, RecommendationItem } from '../types';
 
 const QUESTION_COUNT = 5;
 const PASS_SCORE = 0.6;
@@ -18,6 +20,7 @@ export default function QuizPage() {
   const navigate = useNavigate();
   const isOnline = useOnlineStatus();
   const { updateReview } = useLessons();
+  const { preferences } = usePreferences();
 
   const [lesson, setLesson] = useState<SavedLesson | undefined>();
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -32,6 +35,10 @@ export default function QuizPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [scores, setScores] = useState<number[]>([]);
   const [finished, setFinished] = useState(false);
+
+  const [recommendations, setRecommendations] = useState<RecommendationItem[]>([]);
+  const [loadingRecs, setLoadingRecs] = useState(false);
+  const [generatingTopic, setGeneratingTopic] = useState<string | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -77,7 +84,21 @@ export default function QuizPage() {
     });
     await updateReview(lesson.id, score >= PASS_SCORE);
     setFinished(true);
-  }, [lesson, questions, updateReview]);
+
+    // Fetch recommendations in the background — don't block the results screen
+    setLoadingRecs(true);
+    api.recommendNext({
+      topic: lesson.topic,
+      domain: lesson.domain,
+      difficulty: lesson.difficulty,
+      score,
+      related_topics: lesson.related_topics,
+      interests: preferences.interests,
+    })
+      .then(res => setRecommendations(res.recommendations))
+      .catch(() => { /* silent — recommendations are non-critical */ })
+      .finally(() => setLoadingRecs(false));
+  }, [lesson, questions, updateReview, preferences.interests]);
 
   const checkMc = () => {
     if (!selected) return;
@@ -180,6 +201,53 @@ export default function QuizPage() {
             <Link className="btn btn-primary" to={`/lesson/${lesson.id}`}>Re-read lesson</Link>
             <Link className="btn btn-ghost" to="/review">Go to Review</Link>
           </div>
+        </div>
+
+        {/* Recommendations */}
+        <div className="recs-section">
+          <h3 className="recs-heading">
+            <Sparkles size={16} />
+            {pct < 40
+              ? 'Build your foundation first'
+              : pct < 70
+                ? 'Keep the momentum going'
+                : 'Ready for the next level'}
+          </h3>
+
+          {loadingRecs && (
+            <div className="card skeleton-card">
+              <Loader2 size={16} className="spin" /> Finding the best next topics for you…
+            </div>
+          )}
+
+          {recommendations.map((rec, i) => (
+            <article key={i} className="card rec-card">
+              <div className="chip-row">
+                <span className={`chip ${getDomainColor(rec.domain)}`}>{rec.domain}</span>
+                <span className="chip chip-plain">{rec.estimated_minutes} min</span>
+              </div>
+              <h4 className="rec-title">{rec.title}</h4>
+              <p className="rec-hook">{rec.hook}</p>
+              <p className="rec-rationale muted">{rec.rationale}</p>
+              <button
+                className="btn btn-secondary rec-btn"
+                disabled={generatingTopic !== null}
+                onClick={async () => {
+                  setGeneratingTopic(rec.topic);
+                  try {
+                    const next = await generateAndSaveLesson(rec.topic, 5, rec.difficulty, rec.title);
+                    navigate(`/lesson/${next.id}`);
+                  } catch {
+                    setGeneratingTopic(null);
+                  }
+                }}
+              >
+                {generatingTopic === rec.topic
+                  ? <><Loader2 size={14} className="spin" /> Loading…</>
+                  : <><ChevronRight size={14} /> Learn this next</>}
+              </button>
+            </article>
+          ))}
         </div>
       </div>
     );

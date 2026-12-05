@@ -32,6 +32,47 @@
 .conn-online { color: var(--green); }
 .conn-offline { color: var(--red); }
 
+/* Header right cluster */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Token remaining badge */
+.token-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.token-badge-ok {
+  background: color-mix(in srgb, var(--green) 15%, transparent);
+  color: var(--green);
+  border: 1px solid color-mix(in srgb, var(--green) 30%, transparent);
+}
+
+.token-badge-warn {
+  background: color-mix(in srgb, var(--amber) 15%, transparent);
+  color: var(--amber);
+  border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent);
+}
+
+.token-badge-low {
+  background: color-mix(in srgb, var(--red) 15%, transparent);
+  color: var(--red);
+  border: 1px solid color-mix(in srgb, var(--red) 30%, transparent);
+}
+
+.token-badge-mock {
+  background: color-mix(in srgb, var(--muted) 15%, transparent);
+  color: var(--muted);
+  border: 1px solid color-mix(in srgb, var(--muted) 30%, transparent);
+}
+
 .app-main {
   max-width: 640px;
   margin: 0 auto;
@@ -93,6 +134,141 @@
 }
 
 .feed { display: flex; flex-direction: column; }
+
+.feed-section-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-soft);
+  margin: 4px 0 10px;
+}
+
+/* Search bar */
+.search-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.search-input-wrap {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 11px;
+  color: var(--text-soft);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 12px 10px 34px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+}
+
+.search-input::placeholder {
+  color: var(--text-soft);
+}
+
+.search-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.search-btn {
+  flex-shrink: 0;
+  padding: 10px 16px;
+}
+
+.search-clear {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  color: var(--text-soft);
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.search-clear:hover { color: var(--text); }
+
+/* Search interpretation picker */
+.interp-panel {
+  margin-bottom: 14px;
+}
+
+.interp-heading {
+  font-size: 0.85rem;
+  color: var(--text-soft);
+  margin: 0 0 8px;
+}
+
+.interp-card {
+  display: block;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.interp-card:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.interp-card:disabled { opacity: 0.6; cursor: default; }
+
+.interp-card-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.interp-card-left {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.interp-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.interp-desc {
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
+.interp-arrow {
+  color: var(--accent);
+  flex-shrink: 0;
+}
 
 .feed-card h2 { margin: 8px 0 4px; }
 .feed-card .hook { color: var(--text-soft); margin-bottom: 10px; }
@@ -234,6 +410,17 @@
 
 .banner-error { background: var(--red-soft); color: var(--red); }
 .banner-info { background: var(--accent-soft); color: var(--accent); }
+.banner-cache { background: var(--bg-2, var(--border)); color: var(--muted); font-size: 0.82rem; }
+
+.inline-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: inherit;
+}
 
 .empty-state {
   text-align: center;
@@ -366,6 +553,25 @@
 .result-card .gold { color: var(--amber); }
 .result-card .action-bar { justify-content: center; margin-top: 16px; }
 
+/* Post-quiz recommendations */
+.recs-section { margin-top: 4px; }
+
+.recs-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0 0 12px;
+  color: var(--accent);
+}
+
+.rec-card { padding: 14px 16px; }
+.rec-title { margin: 8px 0 4px; font-size: 1rem; }
+.rec-hook { color: var(--text-soft); font-size: 0.9rem; margin-bottom: 4px; }
+.rec-rationale { font-size: 0.8rem; margin-bottom: 10px; }
+.rec-btn { width: 100%; }
+
 /* Tutor chat */
 .tutor-title {
   display: flex;
@@ -447,4 +653,68 @@
 /* Desktop nicety: keep thumb zone comfortable on wide screens too */
 @media (min-width: 640px) {
   .bottom-nav { max-width: 640px; margin: 0 auto; border-radius: 0; }
+}
+
+/* AI status badge */
+.ai-status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.ai-badge-live {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.ai-badge-mock {
+  background: color-mix(in srgb, var(--muted) 15%, transparent);
+  color: var(--muted);
+  border: 1px solid color-mix(in srgb, var(--muted) 30%, transparent);
+}
+
+/* Token usage grid */
+.usage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.usage-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 8px;
+  background: var(--bg);
+  gap: 2px;
+}
+
+.usage-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.usage-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-align: center;
 }

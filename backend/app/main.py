@@ -12,7 +12,7 @@ from slowapi.errors import RateLimitExceeded
 
 from app.config import settings
 from app.rate_limit import limiter
-from app.routers import discover, lessons, tutor, sources
+from app.routers import discover, lessons, tutor, sources, recommendations, search
 
 # Configure logging — never log secrets
 logging.basicConfig(
@@ -103,15 +103,21 @@ app.include_router(discover.router)
 app.include_router(lessons.router)
 app.include_router(tutor.router)
 app.include_router(sources.router)
+app.include_router(recommendations.router)
+app.include_router(search.router)
 
 
 @app.get("/api/health")
 async def health_check():
     """Health check endpoint."""
+    from app.services.usage_tracker import tracker
+    from app.services.gemini import MODEL_NAME
     return {
         "status": "ok",
         "ai_provider": settings.effective_ai_provider,
+        "ai_model": MODEL_NAME if settings.effective_ai_provider == "gemini" else "mock",
         "version": "0.1.0",
+        "usage": tracker.snapshot(),
     }
 
 

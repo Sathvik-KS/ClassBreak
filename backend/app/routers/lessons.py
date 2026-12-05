@@ -105,7 +105,6 @@ async def generate_lesson(request: Request, payload: LessonGenerateRequest):
         references, extracts = await search_wikipedia(payload.topic)
         source_context = format_source_context(references, extracts)
 
-        # Generate lesson via AI provider
         provider = get_ai_provider()
         raw = await provider.generate_lesson(
             topic=payload.topic,
@@ -113,6 +112,7 @@ async def generate_lesson(request: Request, payload: LessonGenerateRequest):
             depth=payload.depth,
             duration_minutes=payload.duration_minutes,
             source_context=source_context,
+            title_hint=payload.title_hint,
         )
 
         # Validate and build response

@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db, ensureDefaults } from '../db/database';
 import type { Preferences } from '../types';
 import { useEffect } from 'react';
+import { clearFeedCache } from '../services/lessonStore';
 
 // Module-level default so re-renders don't create new object identities
 // or call impure Date during render.
@@ -41,6 +42,7 @@ export function usePreferences() {
       ? current.filter(i => i !== interest)
       : [...current, interest];
     await updatePreferences({ interests: newInterests });
+    await clearFeedCache();
   };
 
   const setDuration = async (duration: number) => {

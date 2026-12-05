@@ -15,7 +15,7 @@ IMPORTANT RULES:
 LESSON_GENERATION_PROMPT = """Create a lesson about "{topic}" for a {difficulty}-level learner.
 Target duration: {duration_minutes} minutes of reading.
 Learner's interests: {interests}
-
+{title_hint_line}
 SOURCE MATERIAL (only cite these sources):
 {source_context}
 
@@ -152,3 +152,64 @@ Respond with a JSON object:
 
 For multiple choice, matching the correct answer exactly = 1.0, wrong = 0.0.
 For open-ended, give partial credit for partial understanding."""
+
+SEARCH_INTERPRET_SYSTEM_PROMPT = """You are a search interpreter for ClassBreak, a learning companion app.
+Your job is to understand what a user is searching for and return distinct interpretations.
+You MUST respond with valid JSON matching the exact schema provided."""
+
+SEARCH_INTERPRET_PROMPT = """A user searched for: "{query}"
+Their interests: {interests}
+
+Return exactly 3 distinct interpretations of what this query could mean as a learning topic.
+Rank them by relevance to the user's interests — most relevant first.
+
+If the query is completely unambiguous (e.g. "photosynthesis"), still return 3 interpretations
+but make them progressively deeper or angled differently (beginner overview, deeper dive, related angle).
+
+Respond with a JSON object:
+{{
+    "interpretations": [
+        {{
+            "title": "Clear, specific topic title",
+            "description": "One sentence: what this interpretation covers and why it matches the query",
+            "topic": "The exact topic string to use for lesson generation",
+            "domain": "The broad domain"
+        }}
+    ]
+}}"""
+
+RECOMMEND_SYSTEM_PROMPT = """You are a learning path advisor for ClassBreak, a learning companion app.
+Based on how a learner performed on a quiz, suggest the ideal next topics for them to explore.
+Your recommendations must be genuinely tailored to their score — struggling learners need
+foundations or fresh angles, strong learners need advancement or related depth.
+You MUST respond with valid JSON matching the exact schema provided."""
+
+RECOMMEND_PROMPT = """A learner just finished a quiz on "{topic}" ({domain}, {difficulty} level).
+Their score: {score_pct}% ({score_label}).
+Their interests: {interests}
+Related topics from the lesson: {related_topics}
+
+Based on this performance, recommend exactly 3 next topics to learn.
+
+Score interpretation:
+- Below 40%: they struggled — suggest a prerequisite concept, the same topic from a simpler angle, or a bridging topic
+- 40–70%: partial grasp — suggest going deeper into this topic, or a closely related concept that reinforces it
+- Above 70%: solid understanding — suggest an advancement, a harder related topic, or an interesting branch
+
+Respond with a JSON object:
+{{
+    "recommendations": [
+        {{
+            "title": "Short, engaging topic title",
+            "hook": "One sentence explaining why this is the perfect next step given their score",
+            "topic": "The specific topic to explore",
+            "domain": "The broad domain",
+            "difficulty": "beginner, intermediate, or advanced",
+            "estimated_minutes": 5,
+            "rationale": "One sentence: what this builds on or prepares them for"
+        }}
+    ]
+}}
+
+Make each recommendation genuinely different — vary difficulty, angle, and domain where appropriate.
+The hook should feel personal to their performance, not generic."""

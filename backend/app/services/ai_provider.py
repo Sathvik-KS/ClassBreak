@@ -22,6 +22,7 @@ class AIProvider(ABC):
         depth: str,
         duration_minutes: int,
         source_context: str,
+        title_hint: str = "",
     ) -> dict:
         """Generate a structured lesson. Returns raw dict to be validated."""
         ...
@@ -67,6 +68,28 @@ class AIProvider(ABC):
         question_type: str,
     ) -> dict:
         """Evaluate a user's answer. Returns raw dict."""
+        ...
+
+    @abstractmethod
+    async def recommend_next(
+        self,
+        topic: str,
+        domain: str,
+        difficulty: str,
+        score: float,
+        related_topics: list[str],
+        interests: list[str],
+    ) -> list[dict]:
+        """Generate next-topic recommendations based on quiz score. Returns list of raw dicts."""
+        ...
+
+    @abstractmethod
+    async def interpret_search(
+        self,
+        query: str,
+        interests: list[str],
+    ) -> list[dict]:
+        """Return 3 interpretations of a search query. Returns list of raw dicts."""
         ...
 
 

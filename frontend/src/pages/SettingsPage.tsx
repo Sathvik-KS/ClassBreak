@@ -1,11 +1,23 @@
 import { useEffect, useState } from 'react';
-import { Check, Loader2, Server, ShieldCheck } from 'lucide-react';
+import { Check, Loader2, Server, ShieldCheck, Zap, FlaskConical } from 'lucide-react';
 import { usePreferences } from '../hooks/usePreferences';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { api, API_BASE } from '../services/api';
 import { DOMAINS, SESSION_DURATIONS } from '../utils/constants';
 
-type Health = { status: string; ai_provider: string; version: string } | null;
+type Health = {
+  status: string;
+  ai_provider: string;
+  ai_model: string;
+  version: string;
+  usage: {
+    date: string;
+    requests_today: number;
+    prompt_tokens_today: number;
+    response_tokens_today: number;
+    total_tokens_today: number;
+  };
+} | null;
 
 export default function SettingsPage() {
   const { preferences, toggleInterest, setDuration } = usePreferences();
@@ -75,12 +87,45 @@ export default function SettingsPage() {
         <h3><Server size={17} /> Backend</h3>
         {checking && <p className="muted"><Loader2 size={14} className="spin" /> Checking…</p>}
         {health && (
-          <p>
-            Connected · version {health.version} · AI provider: <strong>{health.ai_provider}</strong>
-            {health.ai_provider === 'mock' && (
-              <span className="muted"> (sample content — add a GEMINI_API_KEY in backend/.env for real lessons)</span>
+          <>
+            <div className="ai-status-row">
+              {health.ai_provider === 'gemini' ? (
+                <span className="ai-badge ai-badge-live">
+                  <Zap size={13} /> Gemini AI · {health.ai_model}
+                </span>
+              ) : (
+                <span className="ai-badge ai-badge-mock">
+                  <FlaskConical size={13} /> Mock data
+                </span>
+              )}
+              <span className="muted small">v{health.version}</span>
+            </div>
+
+            {health.ai_provider === 'gemini' && (
+              <div className="usage-grid">
+                <div className="usage-cell">
+                  <span className="usage-value">{health.usage.requests_today}</span>
+                  <span className="usage-label">requests today</span>
+                </div>
+                <div className="usage-cell">
+                  <span className="usage-value">{health.usage.total_tokens_today.toLocaleString()}</span>
+                  <span className="usage-label">tokens used</span>
+                </div>
+                <div className="usage-cell">
+                  <span className="usage-value">{health.usage.prompt_tokens_today.toLocaleString()}</span>
+                  <span className="usage-label">prompt tokens</span>
+                </div>
+                <div className="usage-cell">
+                  <span className="usage-value">{health.usage.response_tokens_today.toLocaleString()}</span>
+                  <span className="usage-label">response tokens</span>
+                </div>
+              </div>
             )}
-          </p>
+
+            {health.ai_provider === 'mock' && (
+              <p className="muted small">Add a <code>GEMINI_API_KEY</code> in <code>backend/.env</code> for real AI lessons.</p>
+            )}
+          </>
         )}
         {healthError && <p className="muted">Backend unreachable at {API_BASE}.</p>}
         <button className="btn btn-ghost btn-sm" onClick={checkBackend} disabled={checking || !isOnline}>

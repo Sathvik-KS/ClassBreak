@@ -72,7 +72,19 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  health: () => apiFetch<{ status: string; ai_provider: string; version: string }>('/api/health'),
+  health: () => apiFetch<{
+    status: string;
+    ai_provider: string;
+    ai_model: string;
+    version: string;
+    usage: {
+      date: string;
+      requests_today: number;
+      prompt_tokens_today: number;
+      response_tokens_today: number;
+      total_tokens_today: number;
+    };
+  }>('/api/health'),
 
   discoverFeed: (data: {
     interests?: string[];
@@ -89,6 +101,7 @@ export const api = {
     duration_minutes?: number;
     depth?: string;
     interests?: string[];
+    title_hint?: string;
   }) => apiFetch<Lesson>('/api/lessons/generate', {
     method: 'POST',
     body: JSON.stringify(data),
@@ -126,6 +139,26 @@ export const api = {
 
   searchSources: (query: string) =>
     apiFetch<{ sources: any[]; extracts: string[] }>(`/api/sources/search?q=${encodeURIComponent(query)}`),
+
+  recommendNext: (data: {
+    topic: string;
+    domain: string;
+    difficulty: string;
+    score: number;
+    related_topics?: string[];
+    interests?: string[];
+  }) => apiFetch<{ recommendations: import('../types').RecommendationItem[] }>('/api/recommendations/next', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
+
+  interpretSearch: (data: {
+    query: string;
+    interests?: string[];
+  }) => apiFetch<{ interpretations: import('../types').SearchInterpretation[] }>('/api/search/interpret', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  }),
 };
 
 export { ApiError };

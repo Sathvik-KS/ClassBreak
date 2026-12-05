@@ -9,6 +9,7 @@ import {
 } from 'react-router-dom';
 import { Compass, Bookmark, RotateCcw, Settings, Wifi, WifiOff } from 'lucide-react';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { useAiStatus } from './hooks/useAiStatus';
 import DiscoverPage from './pages/DiscoverPage';
 import LessonPage from './pages/LessonPage';
 import QuizPage from './pages/QuizPage';
@@ -34,6 +35,33 @@ function ConnectionBadge() {
       title={isOnline ? 'Online' : 'Offline — downloaded lessons are still available'}
     >
       {isOnline ? <Wifi size={15} /> : <WifiOff size={15} />}
+    </span>
+  );
+}
+
+function TokenBadge() {
+  const { status } = useAiStatus();
+
+  // Don't render until we've heard back from the backend
+  if (status.provider === null) return null;
+
+  if (status.provider === 'mock') {
+    return (
+      <span className="token-badge token-badge-mock" title="Running on mock data — add a Gemini API key for real AI">
+        mock
+      </span>
+    );
+  }
+
+  const pct = status.requestsRemaining / 500;
+  const colorClass = pct > 0.4 ? 'token-badge-ok' : pct > 0.1 ? 'token-badge-warn' : 'token-badge-low';
+
+  return (
+    <span
+      className={`token-badge ${colorClass}`}
+      title={`Gemini free tier — ${status.requestsRemaining} of 500 requests remaining today (resets midnight UTC)`}
+    >
+      {status.requestsRemaining} left
     </span>
   );
 }
@@ -64,7 +92,10 @@ export default function App() {
       <ScrollToTop />
       <header className="app-header">
         <span className="brand">Class<span>Break</span></span>
-        <ConnectionBadge />
+        <div className="header-right">
+          <TokenBadge />
+          <ConnectionBadge />
+        </div>
       </header>
       <main className="app-main">
         <Routes>

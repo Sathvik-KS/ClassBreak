@@ -78,6 +78,23 @@ export interface AnswerEvaluation {
   correct_answer: string;
 }
 
+export interface RecommendationItem {
+  title: string;
+  hook: string;
+  topic: string;
+  domain: string;
+  difficulty: string;
+  estimated_minutes: number;
+  rationale: string;
+}
+
+export interface SearchInterpretation {
+  title: string;
+  description: string;
+  topic: string;
+  domain: string;
+}
+
 export interface TutorMessage {
   role: 'user' | 'assistant';
   content: string;
